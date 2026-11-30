@@ -1,4 +1,5 @@
 # New User Account Generator
+**[Try the live demo](https://hummel51.github.io/account-generator/)**
 
 A browser-based tool that turns customer account onboarding into a guided,
 one-screen workflow: generate a secure password, send a branded welcome email,
