@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>New User Account Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --bg:#0E1B33;
+    --panel:#16264A;
+    --panel-raised:#1C2F58;
+    --line:#2E4270;
+    --text:#F1F3F8;
+    --text-dim:#9DAAC7;
+    --accent:#3CC8B4;
+    --accent-dim:#1F6E63;
+    --good:#4FAE7B;
+    --bad:#D9603B;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1B2E56 0%, var(--bg) 60%);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+
+  .rig{
+    width:100%;
+    max-width:480px;
+  }
+
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+  }
+
+  .bit{
+    width:22px;
+    height:22px;
+    flex-shrink:0;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .bit.spin{
+    animation:iconspin .55s linear;
+  }
+  @keyframes iconspin{
+    from{ transform:rotate(0deg); }
+    to{ transform:rotate(360deg); }
+  }
+
+  .eyebrow span{
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+
+  h1{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:32px;
+    letter-spacing:.01em;
+    margin:0 0 24px 0;
+    color:var(--text);
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:22px;
+  }
+
+  .panel + .panel{
+    margin-top:18px;
+  }
+
+  .panel-title{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 16px 0;
+  }
+
+  .row{
+    display:flex;
+    gap:10px;
+    margin-bottom:12px;
+  }
+
+  label{
+    display:block;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+
+  input[type=text], input[type=email]{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:4px;
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:15px;
+    padding:10px 12px;
+    outline:none;
+  }
+  input[type=text]:focus, input[type=email]:focus{
+    border-color:var(--accent);
+  }
+  input.invalid{
+    border-color:var(--bad);
+  }
+
+  .field{ flex:1; }
+  .hint{
+    font-size:11px;
+    color:var(--text-dim);
+    margin-top:5px;
+  }
+  .hint.bad{ color:var(--bad); }
+
+  button.generate{
+    width:100%;
+    margin-top:6px;
+    background:var(--accent);
+    color:#08201C;
+    border:none;
+    border-radius:4px;
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:18px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:12px;
+    cursor:pointer;
+    transition:filter .15s ease, transform .1s ease;
+  }
+  button.generate:hover{ filter:brightness(1.08); }
+  button.generate:active{ transform:scale(.99); }
+
+  .output-wrap{
+    margin-top:20px;
+    border-top:1px dashed var(--line);
+    padding-top:18px;
+  }
+
+  .output{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--panel-raised);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:14px 14px;
+    min-height:52px;
+  }
+
+  .pw{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:.03em;
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text);
+    min-width:0;
+  }
+  .pw::placeholder{
+    color:var(--text-dim);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:400;
+    font-size:14px;
+    letter-spacing:normal;
+  }
+  .pw.edited{
+    color:var(--accent);
+  }
+
+  .copy-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    border-radius:4px;
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:8px 10px;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .copy-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .copy-btn.copied{ border-color:var(--good); color:var(--good); }
+
+  .checks{
+    margin-top:14px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px 14px;
+  }
+  .check{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    color:var(--text-dim);
+  }
+  .dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--line);
+    flex-shrink:0;
+    transition:background .2s ease;
+  }
+  .check.on .dot{ background:var(--good); }
+  .check.on{ color:var(--text); }
+
+  .footnote{
+    margin-top:16px;
+    font-size:11.5px;
+    color:var(--text-dim);
+    line-height:1.5;
+  }
+
+  /* Send email panel */
+  .creds-preview{
+    background:var(--panel-raised);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    line-height:1.9;
+    color:var(--text);
+  }
+  .creds-preview .label{
+    color:var(--text-dim);
+    font-family:'IBM Plex Sans', sans-serif;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    font-size:10.5px;
+    margin-right:6px;
+  }
+  .creds-preview .placeholder-txt{
+    color:var(--text-dim);
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+
+  .send-actions{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+  }
+
+  button.outlook-btn{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:var(--accent);
+    color:#08201C;
+    border:none;
+    border-radius:4px;
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    padding:11px 10px;
+    cursor:pointer;
+    text-decoration:none;
+    transition:filter .15s ease, opacity .15s ease;
+  }
+  button.outlook-btn:hover{ filter:brightness(1.08); }
+  #outlookBtn{
+    flex-direction:column;
+    gap:1px;
+    padding:9px 10px;
+    line-height:1.2;
+  }
+  #outlookBtn .btn-subtext{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:400;
+    font-size:10px;
+    letter-spacing:normal;
+    text-transform:none;
+    opacity:.75;
+  }
+  button.outlook-btn:disabled{
+    opacity:.4;
+    cursor:not-allowed;
+  }
+
+  button.copy-html-btn{
+    flex:1;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:4px;
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    padding:11px 10px;
+    cursor:pointer;
+    transition:border-color .15s ease, color .15s ease, opacity .15s ease;
+  }
+  button.copy-html-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  button.copy-html-btn:disabled{
+    opacity:.4;
+    cursor:not-allowed;
+  }
+  button.copy-html-btn.copied{
+    border-color:var(--good);
+    color:var(--good);
+  }
+
+  .send-footnote{
+    margin-top:12px;
+    font-size:11.5px;
+    color:var(--text-dim);
+    line-height:1.55;
+  }
+  .send-footnote b{ color:var(--text); }
+
+  /* Batch account table */
+  .batch-table-wrap{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:4px;
+  }
+  table.batch-table{
+    width:100%;
+    min-width:920px;
+    table-layout:fixed;
+    border-collapse:collapse;
+    font-size:13.5px;
+  }
+  table.batch-table th{
+    background:var(--panel-raised);
+    color:var(--text-dim);
+    text-align:left;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:500;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    font-size:10px;
+    padding:10px 10px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  table.batch-table td{
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  table.batch-table tr:last-child td{ border-bottom:none; }
+  .batch-table input{
+    width:100%;
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:3px;
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13.5px;
+    padding:8px 9px;
+  }
+  .batch-table input:focus{
+    outline:none;
+    border-color:var(--accent);
+    background:var(--bg);
+  }
+  .batch-table input.mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .batch-actions-cell{
+    display:flex;
+    gap:4px;
+    flex-wrap:nowrap;
+  }
+  .batch-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    border-radius:4px;
+    font-size:10.5px;
+    letter-spacing:.02em;
+    padding:5px 7px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .batch-btn:hover:not(:disabled){ border-color:var(--accent); color:var(--accent); }
+  .batch-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .batch-btn.copied{ border-color:var(--good); color:var(--good); }
+  .batch-toolbar{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+  }
+</style>
+</head>
+<body>
+  <div class="rig">
+    <div class="eyebrow">
+      <svg class="bit" id="bitIcon" viewBox="0 0 24 24" fill="none">
+        <circle cx="8" cy="12" r="4.5" stroke="#3CC8B4" stroke-width="2"/>
+        <path d="M12.5 12H21M18 12v3.5M21 12v2.5" stroke="#3CC8B4" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Account onboarding</span>
+    </div>
+    <h1>New User Account Generator</h1>
+
+    <div class="panel">
+      <p class="panel-title">Customer details</p>
+      <div class="row">
+        <div class="field">
+          <label for="first">First name</label>
+          <input type="text" id="first" placeholder="Jordan" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="last">Last name</label>
+          <input type="text" id="last" placeholder="Diaz" autocomplete="off">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="email">Customer email address</label>
+          <input type="email" id="email" placeholder="jordan.diaz@customer.com" autocomplete="off">
+          <div class="hint" id="emailHint"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="employer">Company</label>
+          <input type="text" id="employer" placeholder="Customer's company" autocomplete="off">
+        </div>
+      </div>
+
+      <button class="generate" id="genBtn">Generate password</button>
+
+      <div class="output-wrap">
+        <div class="output">
+          <input type="text" class="pw placeholder" id="pwDisplay" value="" placeholder="Your password will surface here — or type your own" autocomplete="off" spellcheck="false">
+          <button class="copy-btn" id="copyBtn" style="display:none;">Copy</button>
+        </div>
+        <div class="hint" style="margin-top:6px;">Need something specific for this customer? Just edit the password directly — the checklist below updates live.</div>
+
+        <div class="checks" id="checks">
+          <div class="check" data-k="len"><div class="dot"></div>14 characters</div>
+          <div class="check" data-k="up"><div class="dot"></div>Uppercase</div>
+          <div class="check" data-k="low"><div class="dot"></div>Lowercase</div>
+          <div class="check" data-k="digit"><div class="dot"></div>Digit</div>
+          <div class="check" data-k="sym"><div class="dot"></div>Symbol</div>
+        </div>
+      </div>
+
+      <div class="footnote">
+        Passwords are fully random (generated with the browser's secure random generator) and always include uppercase, lowercase, a digit, and a symbol. Look-alike characters (0/O, 1/l/I) are left out so customers can type them from the email without mistakes.
+      </div>
+    </div>
+
+    <div class="panel">
+      <p class="panel-title">Send welcome email</p>
+
+      <div class="creds-preview" id="credsPreview">
+        <div><span class="label">To</span><span id="previewEmail" class="placeholder-txt">enter customer email above</span></div>
+        <div><span class="label">Username</span><span id="previewUsername" class="placeholder-txt">—</span></div>
+        <div><span class="label">Password</span><span id="previewPassword" class="placeholder-txt">generate a password above</span></div>
+      </div>
+
+      <div class="send-actions">
+        <button class="outlook-btn" id="outlookBtn" disabled>Open in email app<span class="btn-subtext">plain text</span></button>
+	<button class="copy-html-btn" id="copyHtmlBtn" disabled>Copy Me, Paste Me</button>
+	<button class="copy-html-btn" id="copyJsonBtn" disabled>Copy account JSON</button>
+	<button class="outlook-btn" id="openPortalBtn">Open admin portal</button>
+      </div>
+
+      <div class="send-footnote">
+        <b>Open in email app</b> starts a new message to the customer, Cc'd to your support address, with the subject line and credentials pre-filled as plain text.<br><br>
+        Email links can't carry formatting, so use <b>Copy Me, Paste Me</b> to copy the branded HTML version and paste it over the plain text.<br><br>
+        <b>Copy account JSON</b> copies the customer's details in a structured format for pasting into an admin portal or import form.
+      </div>
+    </div>
+
+    <div class="panel">
+      <p class="panel-title">Create multiple accounts at once</p>
+
+      <label for="emailListInput" style="display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px;">Paste a list of email addresses</label>
+      <textarea id="emailListInput" placeholder="One per line, or separated by commas/semicolons..." style="width:100%; min-height:70px; background:var(--bg); border:1px solid var(--line); border-radius:4px; color:var(--text); font-family:'IBM Plex Mono', monospace; font-size:13px; padding:10px 12px; resize:vertical; margin-bottom:10px;"></textarea>
+      <button class="batch-btn" id="importEmailsBtn" type="button" style="padding:8px 14px;">Import emails into rows</button>
+      <div class="hint" id="importNote" style="margin-top:8px; display:none;"></div>
+
+      <div style="border-top:1px dashed var(--line); margin:18px 0;"></div>
+
+      <div class="batch-table-wrap">
+        <table class="batch-table">
+          <colgroup>
+            <col style="width:130px;">
+            <col style="width:130px;">
+            <col style="width:220px;">
+            <col style="width:160px;">
+            <col style="width:180px;">
+            <col style="width:180px;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>First</th>
+              <th>Last</th>
+              <th>Email</th>
+              <th>Company</th>
+              <th>Password</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody"></tbody>
+        </table>
+      </div>
+      <div class="batch-toolbar">
+        <button class="batch-btn" id="addBatchRowBtn" type="button" style="padding:8px 14px;">+ Add row</button>
+        <button class="batch-btn" id="generateAllBtn" type="button" style="padding:8px 14px;">Generate all passwords</button>
+      </div>
+      <div class="log-note">
+        Each row works independently — fill in a row, click <b>Gen</b> to create its password (or type your own), then use <b>Email</b> / <b>Copy</b> / <b>JSON</b> to send the welcome email, copy the branded version, or copy that person's account details as JSON. Passwords are not saved anywhere by this tool.
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:18px; font-size:11px; color:var(--text-dim);">
+      New User Account Generator · Built by Nicholas Hummel · Demo using a fictional company; all names, addresses and links are placeholders
+    </div>
+  </div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Organization settings: change these to reuse the tool for any company.
+// The defaults are a fictional company; ".example" domains are reserved
+// for documentation and never resolve to a real site.
+// ---------------------------------------------------------------------------
+const CONFIG = {
+  productName:    "Brightline",
+  companyTagline: "Your work, connected.",
+  portalUrl:      "https://app.brightline.example",
+  adminPortalUrl: "https://admin.brightline.example/users/new",
+  supportEmail:   "support@brightline.example",
+  supportPhone:   "+1 (555) 010-0199",
+  emailSubject:   "Welcome to Brightline",
+  brandColor:     "#3CC8B4"
+};
+
+const SYMBOLS = "!@#$%^&*_-+=?";
+const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const LOWER = "abcdefghijklmnopqrstuvwxyz";
+const DIGITS = "0123456789";
+const TARGET_LEN = 14;
+
+let currentPassword = null;
+
+function secureRandomInt(max){
+  // Rejection sampling avoids the slight bias of a plain "% max".
+  const limit = Math.floor(0x100000000 / max) * max;
+  const arr = new Uint32Array(1);
+  do { crypto.getRandomValues(arr); } while (arr[0] >= limit);
+  return arr[0] % max;
+}
+
+function pick(pool){
+  return pool[secureRandomInt(pool.length)];
+}
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = secureRandomInt(i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Character pools with look-alike characters removed (no 0/O, 1/l/I),
+// since customers type these passwords from an email.
+const PW_UPPER  = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const PW_LOWER  = "abcdefghijkmnpqrstuvwxyz";
+const PW_DIGITS = "23456789";
+const PW_SYMBOLS = "!#$%&*";
+const PW_ALL = PW_UPPER + PW_LOWER + PW_DIGITS + PW_SYMBOLS;
+
+// Fully random password: one guaranteed character from each pool, the
+// rest from the combined pool, then shuffled so the guaranteed characters
+// aren't always in the same positions. Nothing is derived from the
+// customer's name or the year, so it can't be guessed from public info.
+// (Parameters kept so existing calls don't need to change.)
+function buildPassword(_firstName, _lastName){
+  const chars = [pick(PW_UPPER), pick(PW_LOWER), pick(PW_DIGITS), pick(PW_SYMBOLS)];
+  while (chars.length < TARGET_LEN) chars.push(pick(PW_ALL));
+  return shuffle(chars).join('');
+}
+
+function evaluate(pw){
+  return {
+    len: pw.length === TARGET_LEN,
+    up: /[A-Z]/.test(pw),
+    low: /[a-z]/.test(pw),
+    digit: /[0-9]/.test(pw),
+    sym: new RegExp(`[${SYMBOLS.replace(/[-\]\\]/g, '\\$&')}]`).test(pw)
+  };
+}
+
+function renderChecks(results){
+  document.querySelectorAll('.check').forEach(el => {
+    const k = el.dataset.k;
+    el.classList.toggle('on', !!results[k]);
+  });
+}
+
+function renderPassword(pw){
+  const display = document.getElementById('pwDisplay');
+  display.classList.remove('placeholder', 'edited');
+  display.value = pw;
+  document.getElementById('copyBtn').style.display = 'inline-block';
+  document.getElementById('copyBtn').classList.remove('copied');
+  document.getElementById('copyBtn').textContent = 'Copy';
+}
+
+function getTimeGreeting(){
+  const hour = new Date().getHours();
+  if(hour < 12) return 'Good morning';
+  if(hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function isValidEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+function updatePreview(){
+  const email = document.getElementById('email').value.trim();
+  const previewEmail = document.getElementById('previewEmail');
+  const previewUsername = document.getElementById('previewUsername');
+  const previewPassword = document.getElementById('previewPassword');
+  const emailHint = document.getElementById('emailHint');
+  const emailInput = document.getElementById('email');
+  const outlookBtn = document.getElementById('outlookBtn');
+  const copyHtmlBtn = document.getElementById('copyHtmlBtn');
+
+  const emailOk = email.length > 0 && isValidEmail(email);
+
+  if(email.length === 0){
+    emailHint.textContent = '';
+    emailInput.classList.remove('invalid');
+  } else if(!emailOk){
+    emailHint.textContent = 'Enter a valid email address';
+    emailHint.classList.add('bad');
+    emailInput.classList.add('invalid');
+  } else {
+    emailHint.textContent = '';
+    emailInput.classList.remove('invalid');
+  }
+
+  if(emailOk){
+    previewEmail.textContent = email;
+    previewEmail.classList.remove('placeholder-txt');
+    previewUsername.textContent = email;
+    previewUsername.classList.remove('placeholder-txt');
+  } else {
+    previewEmail.textContent = 'enter customer email above';
+    previewEmail.classList.add('placeholder-txt');
+    previewUsername.textContent = '—';
+    previewUsername.classList.add('placeholder-txt');
+  }
+
+  if(currentPassword){
+    previewPassword.textContent = currentPassword;
+    previewPassword.classList.remove('placeholder-txt');
+  } else {
+    previewPassword.textContent = 'generate a password above';
+    previewPassword.classList.add('placeholder-txt');
+  }
+
+  const ready = emailOk && !!currentPassword;
+  outlookBtn.disabled = !ready;
+  copyHtmlBtn.disabled = !ready;
+  document.getElementById('copyJsonBtn').disabled = !ready;
+}
+
+function buildPlainBody(email, password){
+  return [
+    getTimeGreeting() + ',',
+    '',
+    `Welcome to ${CONFIG.productName}! Your account is set up and ready to go.`,
+    '',
+    `Sign in at ${CONFIG.portalUrl} with the following credentials:`,
+    `Username: ${email}`,
+    `Password: ${password}`,
+    '',
+    'For your security, we recommend changing your password after your first login.',
+    '',
+    `If you have any questions, our support team is here to help at ${CONFIG.supportEmail} or ${CONFIG.supportPhone}.`,
+    '',
+    `The ${CONFIG.productName} Team`,
+    CONFIG.companyTagline
+  ].join('\r\n');
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function buildHtmlEmail(rawEmail, rawPassword){
+  // Escape user-entered values before putting them into HTML.
+  const email = escapeHtml(rawEmail);
+  const password = escapeHtml(rawPassword);
+  const product = escapeHtml(CONFIG.productName);
+  const brand = CONFIG.brandColor;
+
+  return `
+  <div style="font-family:'Segoe UI', Calibri, Arial, sans-serif; color:#1a1a1a; max-width:640px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; background:#0E1B33; border-collapse:collapse;">
+      <tr>
+        <td style="padding:16px 20px; color:#ffffff; font-size:20px; font-weight:700; letter-spacing:0.5px;">
+          ${product}<span style="color:${brand};">.</span>
+        </td>
+      </tr>
+    </table>
+    <div style="padding:22px 4px; font-size:14px; line-height:1.55;">
+      ${getTimeGreeting()},
+      <br><br>
+      Welcome to ${product}! Your account is set up and ready to go.
+      <br><br>
+      <a href="${escapeHtml(CONFIG.portalUrl)}" style="color:#0563C1;">Sign in here</a> with the following credentials:
+      <br><br>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EAF6F4; border-left:4px solid ${brand};">
+        <tr>
+          <td style="padding:14px 18px;">
+            <span style="color:#5C6B85; font-size:12px;">Username</span><br>
+            <strong style="font-size:15px; color:#0B1D40;">${email}</strong>
+            <br><br>
+            <span style="color:#5C6B85; font-size:12px;">Password</span><br>
+            <strong style="font-size:17px; letter-spacing:0.3px; color:#0B1D40;">${password}</strong>
+          </td>
+        </tr>
+      </table>
+      <br>
+      For your security, we recommend changing your password after your first login.
+      <br><br>
+      If you have any questions, our support team is here to help at
+      <a href="mailto:${escapeHtml(CONFIG.supportEmail)}" style="color:#0563C1;">${escapeHtml(CONFIG.supportEmail)}</a>
+      or ${escapeHtml(CONFIG.supportPhone)}.
+      <br><br>
+      <strong>The ${product} Team</strong><br><em>${escapeHtml(CONFIG.companyTagline)}</em>
+    </div>
+  </div>`;
+}
+
+
+function addBatchRow(){
+  const tbody = document.getElementById('batchTableBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="batch-first" placeholder="First"></td>
+    <td><input type="text" class="batch-last" placeholder="Last"></td>
+    <td><input type="email" class="batch-email" placeholder="email@company.com"></td>
+    <td><input type="text" class="batch-employer" placeholder="Company"></td>
+    <td><input type="text" class="batch-password mono" placeholder="—"></td>
+    <td>
+      <div class="batch-actions-cell">
+        <button class="batch-btn batch-gen" type="button">Gen</button>
+        <button class="batch-btn batch-outlook" type="button" disabled>Email</button>
+        <button class="batch-btn batch-copyhtml" type="button" disabled>Copy</button>
+        <button class="batch-btn batch-copyjson" type="button" disabled>JSON</button>
+      </div>
+    </td>
+  `;
+  tbody.appendChild(tr);
+
+  const firstInput = tr.querySelector('.batch-first');
+  const lastInput = tr.querySelector('.batch-last');
+  const emailInput = tr.querySelector('.batch-email');
+  const employerInput = tr.querySelector('.batch-employer');
+  const pwInput = tr.querySelector('.batch-password');
+  const genBtn = tr.querySelector('.batch-gen');
+  const outlookBtn = tr.querySelector('.batch-outlook');
+  const copyHtmlBtn = tr.querySelector('.batch-copyhtml');
+  const copyJsonRowBtn = tr.querySelector('.batch-copyjson');
+
+  function rowReady(){
+    return isValidEmail(emailInput.value.trim()) && pwInput.value.trim().length > 0;
+  }
+
+  function refreshRowState(){
+    const ready = rowReady();
+    outlookBtn.disabled = !ready;
+    copyHtmlBtn.disabled = !ready;
+    copyJsonRowBtn.disabled = !ready;
+  }
+
+  genBtn.addEventListener('click', () => {
+    pwInput.value = buildPassword(firstInput.value, lastInput.value);
+    refreshRowState();
+  });
+
+  emailInput.addEventListener('input', refreshRowState);
+  pwInput.addEventListener('input', refreshRowState);
+
+  outlookBtn.addEventListener('click', () => {
+    if(!rowReady()) return;
+    const email = emailInput.value.trim();
+    const pw = pwInput.value.trim();
+    const subject = encodeURIComponent(CONFIG.emailSubject);
+    const cc = encodeURIComponent(CONFIG.supportEmail);
+    const body = encodeURIComponent(buildPlainBody(email, pw));
+    window.open(`mailto:${encodeURIComponent(email)}?cc=${cc}&subject=${subject}&body=${body}`);
+  });
+
+  copyHtmlBtn.addEventListener('click', async () => {
+    if(!rowReady()) return;
+    const email = emailInput.value.trim();
+    const pw = pwInput.value.trim();
+    const html = buildHtmlEmail(email, pw);
+    const plain = buildPlainBody(email, pw);
+    try{
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], {type:'text/html'}),
+        'text/plain': new Blob([plain], {type:'text/plain'})
+      });
+      await navigator.clipboard.write([item]);
+    } catch(err){
+      await navigator.clipboard.writeText(plain);
+    }
+    copyHtmlBtn.textContent = 'Copied';
+    copyHtmlBtn.classList.add('copied');
+    setTimeout(() => { copyHtmlBtn.textContent = 'Copy'; copyHtmlBtn.classList.remove('copied'); }, 1400);
+  });
+
+  copyJsonRowBtn.addEventListener('click', async () => {
+    if(!rowReady()) return;
+    const email = emailInput.value.trim();
+    const pw = pwInput.value.trim();
+    const payload = {
+      firstName: firstInput.value.trim(),
+      lastName: lastInput.value.trim(),
+      email: email,
+      username: email,
+      password: pw,
+      company: employerInput.value.trim()
+    };
+    await navigator.clipboard.writeText(JSON.stringify(payload));
+    copyJsonRowBtn.textContent = 'Copied';
+    copyJsonRowBtn.classList.add('copied');
+    setTimeout(() => { copyJsonRowBtn.textContent = 'JSON'; copyJsonRowBtn.classList.remove('copied'); }, 1400);
+  });
+}
+
+document.getElementById('addBatchRowBtn').addEventListener('click', addBatchRow);
+
+function getEmptyBatchRows(){
+  return Array.from(document.querySelectorAll('#batchTableBody tr')).filter(tr => {
+    return tr.querySelector('.batch-email').value.trim().length === 0;
+  });
+}
+
+document.getElementById('importEmailsBtn').addEventListener('click', () => {
+  const raw = document.getElementById('emailListInput').value;
+  const note = document.getElementById('importNote');
+
+  if(!raw.trim()){
+    note.style.display = 'block';
+    note.textContent = 'Paste a list of email addresses first.';
+    return;
+  }
+
+  // Split on newlines, commas, semicolons, or whitespace, then keep only
+  // pieces that actually look like a full email address.
+  const pieces = raw.split(/[\s,;]+/).map(p => p.trim()).filter(Boolean);
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  const seen = new Set();
+  const emails = [];
+  const rejected = [];
+
+  pieces.forEach(p => {
+    const cleaned = p.replace(/^[<"']+|[>"',.]+$/g, '');
+    if(emailPattern.test(cleaned)){
+      const lower = cleaned.toLowerCase();
+      if(!seen.has(lower)){
+        seen.add(lower);
+        emails.push(cleaned);
+      }
+    } else {
+      rejected.push(p);
+    }
+  });
+
+  if(emails.length === 0){
+    note.style.display = 'block';
+    note.textContent = 'No valid email addresses found in that text.';
+    return;
+  }
+
+  let emptyRows = getEmptyBatchRows();
+
+  emails.forEach(email => {
+    let row = emptyRows.shift();
+    if(!row){
+      addBatchRow();
+      const allRows = document.querySelectorAll('#batchTableBody tr');
+      row = allRows[allRows.length - 1];
+    }
+    const emailInput = row.querySelector('.batch-email');
+    emailInput.value = email;
+    emailInput.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+
+  note.style.display = 'block';
+  let msg = `Imported ${emails.length} email${emails.length === 1 ? '' : 's'} into the table.`;
+  if(rejected.length > 0){
+    msg += ` Skipped ${rejected.length} piece${rejected.length === 1 ? '' : 's'} that didn't look like a valid email.`;
+  }
+  msg += ' First, Last, Employer, and Password still need to be filled in for each row.';
+  note.textContent = msg;
+
+  document.getElementById('emailListInput').value = '';
+});
+
+document.getElementById('generateAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('#batchTableBody tr').forEach(tr => {
+    const pwInput = tr.querySelector('.batch-password');
+    if(pwInput.value.trim().length > 0) return;
+    const first = tr.querySelector('.batch-first').value;
+    const last = tr.querySelector('.batch-last').value;
+    pwInput.value = buildPassword(first, last);
+    pwInput.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+});
+
+for(let i = 0; i < 3; i++) addBatchRow();
+
+document.getElementById('genBtn').addEventListener('click', () => {
+  const first = document.getElementById('first').value;
+  const last = document.getElementById('last').value;
+  const pw = buildPassword(first, last);
+  currentPassword = pw;
+
+  const bit = document.getElementById('bitIcon');
+  bit.classList.remove('spin');
+  void bit.offsetWidth;
+  bit.classList.add('spin');
+
+  renderPassword(pw);
+  renderChecks(evaluate(pw));
+  updatePreview();
+});
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  if(!currentPassword) return;
+  navigator.clipboard.writeText(currentPassword).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 1500);
+  });
+});
+
+document.getElementById('email').addEventListener('input', updatePreview);
+
+document.getElementById('openPortalBtn').addEventListener('click', () => {
+  window.open(CONFIG.adminPortalUrl, '_blank');
+});
+
+document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const first = document.getElementById('first').value.trim();
+  const last = document.getElementById('last').value.trim();
+  const employer = document.getElementById('employer').value.trim();
+  if(!currentPassword || !isValidEmail(email)) return;
+
+  const payload = {
+    firstName: first,
+    lastName: last,
+    email: email,
+    username: email,
+    password: currentPassword,
+    company: employer
+  };
+
+  await navigator.clipboard.writeText(JSON.stringify(payload));
+
+  const btn = document.getElementById('copyJsonBtn');
+  btn.textContent = 'Copied';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = 'Copy account JSON';
+    btn.classList.remove('copied');
+  }, 1500);
+});
+
+document.getElementById('pwDisplay').addEventListener('input', (e) => {
+  const pw = e.target.value;
+  currentPassword = pw.length > 0 ? pw : null;
+  e.target.classList.toggle('placeholder', pw.length === 0);
+  e.target.classList.toggle('edited', pw.length > 0);
+  if(pw.length > 0){
+    document.getElementById('copyBtn').style.display = 'inline-block';
+    renderChecks(evaluate(pw));
+  } else {
+    document.getElementById('copyBtn').style.display = 'none';
+    renderChecks({});
+  }
+  updatePreview();
+});
+
+document.getElementById('outlookBtn').addEventListener('click', () => {
+  const email = document.getElementById('email').value.trim();
+  if(!currentPassword || !isValidEmail(email)) return;
+
+  const first = document.getElementById('first').value;
+  const last = document.getElementById('last').value;
+
+  const subject = encodeURIComponent(CONFIG.emailSubject);
+  const cc = encodeURIComponent(CONFIG.supportEmail);
+  const body = encodeURIComponent(buildPlainBody(email, currentPassword));
+  const mailto = `mailto:${encodeURIComponent(email)}?cc=${cc}&subject=${subject}&body=${body}`;
+  window.location.href = mailto;
+});
+
+document.getElementById('copyHtmlBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  if(!currentPassword || !isValidEmail(email)) return;
+
+  const first = document.getElementById('first').value;
+  const last = document.getElementById('last').value;
+
+  const html = buildHtmlEmail(email, currentPassword);
+  const plain = buildPlainBody(email, currentPassword);
+  const btn = document.getElementById('copyHtmlBtn');
+
+  try{
+    const item = new ClipboardItem({
+      'text/html': new Blob([html], {type:'text/html'}),
+      'text/plain': new Blob([plain], {type:'text/plain'})
+    });
+    await navigator.clipboard.write([item]);
+  } catch(err){
+    await navigator.clipboard.writeText(plain);
+  }
+
+  btn.textContent = 'Copied';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = 'Copy Me, Paste Me';
+    btn.classList.remove('copied');
+  }, 1800);
+});
+
+updatePreview();
+</script>
+</body>
+</html>
